@@ -9,6 +9,7 @@ CompileFlags:
     - -fstrict-volatile-bitfields
     - -fno-jump-tables
     - --target=*
+    - -mno-target-align
   Add:
     - -Wno-unknown-warning-option
     - -Wno-unused-command-line-argument
