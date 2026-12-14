@@ -38,6 +38,8 @@ typedef struct potData {
   bool debugMode = false;
   bool needWater = false;
   bool needCharge = false;
+  bool waterNotified = false;
+  bool chargeNotified = false;
 } potData;
 
 inline potData pot[MAX_POTS];

@@ -90,21 +90,48 @@ void updateMoisture(const int ID) {
   DBG_PRINT("Pot%d: Moisture updated.", ID);
 }
 
-void updateNotifyState(potData &p) {
+void updateNotifyState(const int ID) {
+  auto &p = pot[ID];
+  auto [doc, arr] = loadPotsArr();
+
+  for (JsonObject obj : arr) {
+    if (obj["ID"].as<int>() == ID) {
+      obj["waterNotified"] = p.waterNotified;
+      obj["chargeNotified"] = p.chargeNotified;
+      break;
+    }
+  }
+  savePotsJson(doc);
+  DBG_PRINT("Pot%d: Notify state updated.", ID);
+}
+
+void updateNeedState(potData &p) {
+  bool needUpdateNotifyState = false;
   if (p.battLev) {
     if (p.battLev <= lowBattery)
       p.needCharge = true;
-    else
+    else {
       p.needCharge = false;
+      p.chargeNotified = false;
+      needUpdateNotifyState = true;
+    }
   }
 
   if (!p.moistVal || !p.dryVal || !p.threshold)
-    return;
+    if (needUpdateNotifyState)
+      updateNotifyState(p.ID);
+  return;
 
   if (p.moisture < p.threshold)
     p.needWater = true;
-  else
+  else {
     p.needWater = false;
+    p.waterNotified = false;
+    needUpdateNotifyState = true;
+  }
+
+  if (needUpdateNotifyState)
+    updateNotifyState(p.ID);
 }
 
 void updatePotName(const int ID, const char *newName) {
@@ -204,8 +231,10 @@ void loadPots() {
     p.battLev = obj["battLev"];
     p.lastSeen = (time_t)(obj["lastSeen"].as<long long>());
     p.debugMode = obj["debugMode"];
+    p.waterNotified = obj["waterNotified"] | false;
+    p.chargeNotified = obj["chargeNotified"] | false;
 
-    updateNotifyState(pot[id]);
+    updateNeedState(pot[id]);
 
     i++;
   }

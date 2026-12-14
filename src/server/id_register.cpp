@@ -87,6 +87,8 @@ int IDRegister(const uint8_t senderMac[6], const int sensorRaw, const float batt
   newPot["battLev"] = battLev;
   newPot["lastSeen"] = (long long)now;
   newPot["debugMode"] = true;
+  newPot["waterNotified"] = false;
+  newPot["chargeNotified"] = false;
 
   savePotsJson(doc);
   macToString(senderMac, macStr, sizeof(macStr));

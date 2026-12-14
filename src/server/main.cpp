@@ -35,7 +35,7 @@ void loop() {
   for (int i = 0; i < MAX_POTS; i++) {
     auto &p = pot[i];
     if (!p.debugMode) {
-      if (p.needWater || p.needCharge) {
+      if ((p.needWater && !p.waterNotified) || (p.needCharge && !p.chargeNotified)) {
         sendWebHook(i);
         sendTime = millis();
       }

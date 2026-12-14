@@ -43,7 +43,7 @@ void onDataReceive(const esp_now_recv_info_t *info, const uint8_t *data, int len
 
     sendSleepTime(ID, senderMac);
     updateMoisture(ID);
-    updateNotifyState(pot[ID]);
+    updateNeedState(pot[ID]);
     break;
   }
 

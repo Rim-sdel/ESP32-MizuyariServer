@@ -1,5 +1,6 @@
 #include "global.h"
 #include <Arduino.h>
+#include <cstdint>
 #include <string>
 #include <time.h>
 
@@ -35,12 +36,19 @@ uint64_t getSleepTime(const int ID) {
   int target12 = 12 * 3600 + ID; // 12:00:00 + id
   int target24 = 24 * 3600 + ID;
 
+  int margin = 600;
+  int toTarget12 = target12 - secNow;
+  int toTarget24 = target24 - secNow;
+
   int sleepSec;
-  if (secNow < target12) {
-    sleepSec = target12 - secNow;
+  if (toTarget12 >= margin) {
+    sleepSec = toTarget12;
+  } else if (toTarget24 >= margin) {
+    sleepSec = toTarget24;
   } else {
-    sleepSec = target24 - secNow;
+    sleepSec = toTarget24 + 12 * 3600;
   }
+
   return (uint64_t)sleepSec * uS_TO_S;
 }
 
